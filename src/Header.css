@@ -1,0 +1,93 @@
+/* Top offer bar */
+.scroll-container {
+  background-color: #111;
+  color: #fff;
+  padding: 8px 0;
+  text-align: center;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.scroll-text {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Main Navbar - Horizontal Flexbox */
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 40px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #eaeaea;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo img {
+  height: 60px;
+  display: block;
+}
+
+/* Center Menu Links */
+.menu {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.menu a {
+  text-decoration: none;
+  color: #222;
+  font-size: 16px;
+  font-weight: 500;
+  text-transform: capitalize;
+  transition: color 0.2s;
+}
+
+.menu a:hover {
+  color: #007bff;
+}
+
+/* Right Side Icons */
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.icons span {
+  margin-left: -12px; /* Icon pakkathula text nerukkama vara */
+  margin-right: 6px;
+}
+
+.icons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background-color: #1a73e8;
+  color: #fff;
+  border-radius: 50%;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 18px;
+}
+.user-icon {
+  color: #333;
+  font-size: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.user-icon:hover {
+  color: #007bff;
+  transform: scale(1.1);
+}

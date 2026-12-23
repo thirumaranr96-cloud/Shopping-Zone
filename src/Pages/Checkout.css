@@ -1,0 +1,27 @@
+
+.checkout {
+  width: 400px;
+  margin: 50px auto;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 0 10px gray;
+  border-radius: 10px;
+}
+
+.checkout input,
+.checkout textarea {
+  width: 90%;
+  padding: 12px;
+  margin: 10px;
+  border: 1px solid gray;
+  border-radius: 5px;
+}
+
+.checkout button {
+  padding: 12px 25px;
+  background: green;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}

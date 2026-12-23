@@ -1,0 +1,12 @@
+.textField {
+display: flex;
+flex-direction: row;
+justify-content: space-around;
+margin-bottom: 4%;
+}
+.textField2 {
+display: flex;
+flex-direction: row;
+justify-content: space-around;
+margin-bottom: 4%;
+}
