@@ -1,53 +1,76 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import CheckoutModal from "./CheckoutModal";
 
-import React from "react";
-import "./Home.css";
+function Home({ products = [] }) {
+  const [buyItem, setBuyItem] = useState(null);
+  const navigate = useNavigate();
 
-const products = [
-  { id: 1, name: "Shoes", price: 999, image: "./image/shoes.jpg" },
-  { id: 2, name: "Watch", price: 1499, image: "./image/watchs.jpg" },
-  { id: 3, name: "Bag", price: 799, image:"./image/bag.jpg" },
-  { id: 4, name: "Headphones", price: 1299, image: "./image/headphone.jpg" },
-  { id: 5, name: "Sunglasses", price: 599, image: "./image/glass.jpg" },
-  { id: 6, name: "T-Shirt", price: 499, image: "./image/tshirt.jpg" },
-  { id: 7, name: "Laptop", price: 45999, image: "./image/laptop.jpg" },
-  { id: 8, name: "Camera", price: 25999, image: "./image/sony.jpg" },
-  { id: 9, name: "Perfume", price: 899, image: "./image/coco.jpg" },
-  { id: 10, name: "Wallet", price: 399, image: "./image/wallet.jpg" }
-];
+  const handleAddToCart = (product) => {
+    const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
+    const foundIndex = existingCart.findIndex((item) => item.id === product.id);
 
+    if (foundIndex > -1) {
+      existingCart[foundIndex].quantity = (existingCart[foundIndex].quantity || 1) + 1;
+    } else {
+      existingCart.push({ ...product, quantity: 1 });
+    }
 
-//const savedProducts = JSON.parse(sessionStorage.getItem("products")) || [];
-//const savedProducts = JSON.parse(sessionStorage.getItem("products")) || [];
+    localStorage.setItem("cart", JSON.stringify(existingCart));
+    alert(`${product.name} added to cart!`);
+  };
 
-//const products = [...defaultProducts, ...savedProducts];
+  const handleBuyNow = (product) => {
+    setBuyItem([{ ...product, quantity: 1 }]);
+  };
 
-function Home() {
-  const addToCart = (product) => {
-    const cart = JSON.parse(localStorage.getItem("cart")) || [];
-    cart.push(product);
-    localStorage.setItem("cart", JSON.stringify(cart));
-    alert("Product Added to Cart!");
+  const handleOrderSuccess = (newOrder) => {
+    setBuyItem(null);
+    alert(`Order Placed! Your Order ID: ${newOrder.orderId}`);
+    navigate("/track-order");
   };
 
   return (
-    <div className="home">
-      <h1>Welcome to Shopping Zone</h1>
-      <p>Discover Your Favourite Products</p>
+    <div style={{ padding: "20px", maxWidth: "1100px", margin: "0 auto" }}>
+      <h2>All Products ({products.length})</h2>
 
-      <div className="product-container">
-        {products.map((product) => (
-          <div className="product-card" key={product.id}>
-            <img src={product.image} alt={product.name} />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "16px" }}>
+        {products.map((product, index) => (
+          <div key={product.id || index} style={{ border: "1px solid #ddd", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
+            <img
+              src={product.image}
+              alt={product.name}
+              style={{ width: "100%", height: "160px", objectFit: "cover", borderRadius: "6px" }}
+            />
+            <h4 style={{ margin: "10px 0 5px" }}>{product.name}</h4>
+            <p style={{ color: "#666", fontSize: "13px", margin: "0 0 8px" }}>{product.category}</p>
+            <p style={{ fontWeight: "bold", fontSize: "16px", margin: "0 0 10px" }}>₹{product.price}</p>
 
-            <h3>{product.name}</h3>
-            <h4>₹{product.price}</h4>
-
-            <button onClick={() => addToCart(product)}>
-              Add to Cart
-            </button>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button
+                onClick={() => handleAddToCart(product)}
+                style={{ flex: 1, padding: "8px", cursor: "pointer" }}
+              >
+                Add to Cart
+              </button>
+              <button
+                onClick={() => handleBuyNow(product)}
+                style={{ flex: 1, padding: "8px", background: "#2e7d32", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+              >
+                Buy Now
+              </button>
+            </div>
           </div>
         ))}
       </div>
+
+      {buyItem && (
+        <CheckoutModal
+          cartItems={buyItem}
+          onClose={() => setBuyItem(null)}
+          onOrderSuccess={handleOrderSuccess}
+        />
+      )}
     </div>
   );
 }

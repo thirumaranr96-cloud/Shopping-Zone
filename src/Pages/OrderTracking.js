@@ -1,99 +1,79 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useState, useEffect } from "react";
 
-const OrderTracking = () => {
+function OrderTracking() {
   const [orders, setOrders] = useState([]);
-  const [search, setSearch] = useState("");
+  const [searchId, setSearchId] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8000/data")
-      .then((res) => setOrders(res.data))
-      .catch((err) => console.log(err));
+    const saved = JSON.parse(localStorage.getItem("myOrders") || "[]");
+    setOrders(saved);
+    if (saved.length > 0) setSelectedOrder(saved[0]);
   }, []);
 
-  const filteredValue = orders.filter((item) =>
-    item.orderID.toString().includes(search)
-  );
+  const handleTrack = (e) => {
+    e.preventDefault();
+    const found = orders.find(
+      (o) => o.orderId?.toLowerCase() === searchId.trim().toLowerCase()
+    );
+    if (found) setSelectedOrder(found);
+    else alert("Order ID not found!");
+  };
 
-  const getCurrent = (status = "") => {
-    const s = status.toLowerCase();
-    if (s.includes("deliver")) return 3;
-    if (s.includes("ship")) return 2;
-    if (s.includes("transit")) return 1;
-    return 0;
+  const markDelivered = (orderId) => {
+    const updated = orders.map((o) =>
+      o.orderId === orderId ? { ...o, status: "Delivered" } : o
+    );
+    setOrders(updated);
+    setSelectedOrder({ ...selectedOrder, status: "Delivered" });
+    localStorage.setItem("myOrders", JSON.stringify(updated));
   };
 
   return (
-    <div className="wrap">
-      <h1 className="title">Track your order</h1>
-      <input
-        className="search"
-        placeholder="Enter order ID (example: 101)"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+    <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
+      <h1>Track Your Order</h1>
 
-      {filteredValue.length === 0 && (
-        <p className="empty">No order found. Check the order ID and try again.</p>
+      <form onSubmit={handleTrack} style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+        <input
+          type="text"
+          placeholder="Enter Order ID (e.g. ORD123456)"
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+          style={{ flex: 1, padding: "8px" }}
+        />
+        <button type="submit" style={{ padding: "8px 16px", cursor: "pointer" }}>Track</button>
+      </form>
+
+      {selectedOrder ? (
+        <div style={{ border: "1px solid #ddd", borderRadius: "8px", padding: "16px" }}>
+          <h3>Order ID: {selectedOrder.orderId}</h3>
+          <p>
+            <strong>Delivery Status:</strong>{" "}
+            <span style={{ color: selectedOrder.status === "Delivered" ? "green" : "orange", fontWeight: "bold" }}>
+              {selectedOrder.status === "Delivered" ? "✅ Delivered" : `🚚 ${selectedOrder.status} (Not Delivered Yet)`}
+            </span>
+          </p>
+          <p><strong>Date:</strong> {selectedOrder.date}</p>
+          <p><strong>Total Amount:</strong> ₹{selectedOrder.totalAmount} ({selectedOrder.customer?.payment})</p>
+          <p>
+            <strong>Delivery Address:</strong> {selectedOrder.customer?.name} ({selectedOrder.customer?.phone}),{" "}
+            {selectedOrder.customer?.address} - {selectedOrder.customer?.pincode}
+          </p>
+
+          {selectedOrder.status !== "Delivered" && (
+            <button
+              onClick={() => markDelivered(selectedOrder.orderId)}
+              style={{ marginTop: "10px", padding: "8px 14px", background: "#2e7d32", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+            >
+              Mark as Delivered
+            </button>
+          )}
+        </div>
+      ) : (
+        <p>No orders found yet.</p>
       )}
-
-      {filteredValue.map((i) => {
-        const steps = [
-          { title: "Order placed", text: `${i.orderLoc} · ${i.orderDate}, ${i.OrderTime}` },
-          { title: "In transit", text: `${i.orderTransitLOc} · ${i.orderTransitDate}, ${i.orderTransitTime}` },
-          { title: "Shipped", text: `${i.orderShipmentLoc} · ${i.orderShipedDate}, ${i.orderShipedTime}` },
-          { title: "Delivered", text: `${i.orderLoc} · ${i.orderDeliveredDate}, ${i.orderDeliveredTime}` },
-        ];
-        const current = getCurrent(i.orderStatus);
-
-        return (
-          <div className="order" key={i.orderID}>
-            <div className="hero">
-              <div className="product-img">{i.orderProductImg}</div>
-              <div>
-                <h2>{i.orderProduct}</h2>
-                <p>Order #{i.orderID}</p>
-                <span className="badge">{i.orderStatus}</span>
-              </div>
-            </div>
-
-            <div className="card">
-              <h3>Order details</h3>
-              <div className="grid">
-                <div><small>Customer</small><strong>{i.ordername}</strong></div>
-                <div><small>Contact</small><strong>{i.ordercontact}</strong></div>
-                <div><small>Location</small><strong>{i.orderLoc}</strong></div>
-                <div><small>Amount</small><strong>₹{i.orderprice}</strong></div>
-                <div><small>Payment</small><strong>{i.orderPay}</strong></div>
-              </div>
-            </div>
-
-            <div className="card">
-              <h3>Tracking</h3>
-              <ul className="timeline">
-                {steps.map((step, index) => (
-                  <li
-                    key={step.title}
-                    className={
-                      "step " +
-                      (index < current ? "done" : index === current ? "current" : "")
-                    }
-                  >
-                    <div className="dot">{index < current ? "✓" : index + 1}</div>
-                    <div>
-                      <h4>{step.title}</h4>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div> 
-        );
-      })}
     </div>
   );
-};
+}
 
 export default OrderTracking;
